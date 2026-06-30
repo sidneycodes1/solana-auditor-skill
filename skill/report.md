@@ -1,87 +1,107 @@
-# Phase 5: Professional Audit Report Assembly
+# Audit Report Generation
 
-This module aggregates scoping data, automated scan outputs, and manual checklist logs into a professional audit report.
+Assemble all findings into a professional, audit-firm-grade report.
 
-## Assembly Instructions
-Combine the outputs located in your `audit/` folder to compile the final document:
-1. Load data from `audit/threat-model.md`, `audit/scan-findings.md`, and `audit/checklist-findings.md`.
-2. Map all findings into the Unified Findings Table, assigning unique `SEC-XX` identifiers.
-3. Write detailed descriptions and remediations for each finding.
-4. Save the compiled report as `audit/report-YYYY-MM-DD.md`.
+## Report Template
 
----
+```markdown
+# Security Audit Report
 
-## Audit Report Template
+**Program:** [Name]
+**Auditor:** Solana Auditor Skill (AI-Assisted)
+**Date:** YYYY-MM-DD
+**Scope:** [entry point / files audited]
 
-# Solana Program Security Audit Report
+## Executive Summary
 
-**Program Name:** [Name]  
-**Commit Hash / Path:** [Scope Path]  
-**Auditor:** Solana Auditor Skill  
-**Date:** YYYY-MM-DD  
+**Risk Level:** [Critical / High / Medium / Low]
 
----
+This audit identified X findings across Y categories. 
+[1-2 sentence summary of key risks and impact]
 
-## 1. Executive Summary
-The security assessment involved a complete code review, threat modeling, static analysis, and manual checklist verification. The following vulnerabilities were identified during the audit:
-
-- **Critical:** X findings
-- **High:** Y findings
-- **Medium:** Z findings
-- **Low:** W findings
-
-**Overall Risk Rating:** [Critical / High / Medium / Low]  
-*Summary of risk analysis, architectural feedback, and critical vulnerabilities found.*
+Estimated severity: 
+- Critical: X (could lose funds)
+- High: X (could compromise security)
+- Medium: X (could degrade functionality)
+- Low: X (best practices)
 
 ---
 
-## 2. Scope & Methodology
-The audit targeted the following files and directories:
-- `[File paths / Git branch / Commit hash]`
+## Methodology
 
-**Methodology:**
-1. **Threat Modeling:** Interactive scoping and asset tracing.
-2. **Automated Analysis:** Crates security scanning and compiler linting.
-3. **Manual Review:** Deep inspection of Solana-specific constraints (owner, key, signer, PDAs).
-4. **Formal Spec Modeling:** Defining safety invariants for critical paths.
+1. Threat modeling & scoping
+2. Automated scanning (cargo audit, clippy, soteria)
+3. Manual checklist review (Account, PDA, CPI, Access Control, Arithmetic, Token-2022)
+4. Deep pattern analysis (reentrancy, state corruption, precision loss)
+5. Report generation
+
+**Tools Used:** cargo-audit, cargo-clippy, soteria (optional), manual review
 
 ---
 
-## 3. Findings Summary
+## Scope
 
-| ID | Title | Severity | Status | Location |
+**Entry Points:** [files reviewed]
+**In Scope:** [what was audited]
+**Out of Scope:** [what was not reviewed]
+
+---
+
+## Findings
+
+| ID | Title | Severity | File | Remediation |
 | :--- | :--- | :--- | :--- | :--- |
-| SEC-01 | Unchecked Arithmetic in Token Rewards | Critical | Open | `src/processor.rs#L52` |
-| SEC-02 | Missing Signer Validation on Program Closure | High | Open | `src/instructions/close.rs#L12` |
-| SEC-03 | Unchecked CPI Destination Program Owner | Medium | Open | `src/utils.rs#L99` |
+| F-01 | Missing Signer Check | Critical | processor.rs:12 | Add `require_signer!(signer_info)` |
+| F-02 | Unchecked Arithmetic | High | math.rs:45 | Replace `+` with `checked_add()` |
+| F-03 | PDA Seed Collision Risk | Medium | pda.rs:78 | Validate seed uniqueness across calls |
 
 ---
 
-## 4. Finding Details
+## Threat Model
 
-### SEC-01: Unchecked Arithmetic in Token Rewards
-- **Severity:** Critical
-- **Location:** `src/processor.rs#L52`
-- **Description:** Staking calculations use native operators (`+`, `-`) instead of checked arithmetic. An attacker can underflow their balance, resulting in an extremely large staking balance.
-- **Remediation:** Replace with `.checked_add()` and `.checked_sub()` operations.
-
-### SEC-02: Missing Signer Validation on Program Closure
-- **Severity:** High
-- **Location:** `src/instructions/close.rs#L12`
-- **Description:** The program closes state accounts without checking if the request was authorized by the authority's signature.
-- **Remediation:** Add `Signer<'info>` type or check `ctx.accounts.authority.is_signer`.
+| Asset | Threat | Actor | Impact | Mitigation |
+| :--- | :--- | :--- | :--- | :--- |
+| User Funds | Unauthorized Withdrawal | Attacker | Total Loss | Signer validation + PDA checks |
 
 ---
 
-## 5. System Threat Model
-[Paste compiled threat model from `audit/threat-model.md`]
+## Appendix A: Automated Scan Output
+
+[Cargo audit / clippy output]
 
 ---
 
-## Appendix A: Automated Scan Results
-[Paste raw outputs and tables from `audit/scan-findings.md`]
+## Appendix B: Checklist Responses
+
+[Full checklist responses from manual review]
 
 ---
 
-## Appendix B: Manual Checklists
-[Paste checklists and checks summary from `audit/checklist-findings.md`]
+## Remediation Guidance
+
+For each finding, implement the suggested fix and re-run this audit to validate.
+
+---
+
+## Next Steps
+
+1. Review findings with team
+2. Fix each issue (use severity to prioritize)
+3. Run re-audit to validate fixes
+4. Consider formal verification for critical paths
+5. Before mainnet: have human auditor review this report
+```
+
+## Aggregate Findings
+
+Combine:
+- `threat-model.md`
+- `scan-findings.md`
+- `checklist-findings.md`
+- `deep-analysis.md`
+
+Into report template above.
+
+## Save Output
+
+`audit/report-YYYY-MM-DD.md`

@@ -1,78 +1,55 @@
-# Phase 4: Formal Verification
+# Formal Verification: QED Specifications
 
-Formal verification mathematically proves that a program behaves according to its specifications under all possible input states.
+For advanced security, generate machine-verifiable specs.
 
-## Core Concepts
-Testing scans specific execution paths. Formal verification checks *all* possible inputs to prove invariants (e.g., "The contract vault can never hold fewer tokens than total depositors are owed").
+## What is Formal Verification?
 
-## Integration Instructions
-1. Identify high-risk instructions (e.g., withdrawals, token exchanges).
-2. Extract the state preconditions, postconditions, and system invariants.
-3. Model these constraints in QED specifications.
-
----
+Formal verification proves mathematically that code satisfies a spec. 
+For Solana: generates QED specs that define preconditions (state before), 
+postconditions (state after), and invariants (always true).
 
 ## QED Spec Template
 
 ```rust
-// QED Spec Skeleton
-precondition! {
-    // Inputs must be valid before executing the instruction
-    account_exists(target_account) &&
-    is_signer(authority) &&
-    target_account.owner == expected_owner
-}
-
-postcondition! {
-    // Expected state transitions after executing the instruction
-    authority_token_balance == old(authority_token_balance) + transfer_amount &&
-    vault_token_balance == old(vault_token_balance) - transfer_amount
-}
-
-invariant! {
-    // Global properties that must remain true forever
-    vault_reserve_balance >= total_user_deposits
-}
-```
-
----
-
-## Escrow Verification Example
-
-Here is a formal specification for a simple Escrow program:
-
-```rust
-// Concrete Escrow Verification Spec
-spec! {
-    instruction: release_escrow,
-    
+// Example: Transfer instruction
+#[qed_spec]
+pub fn transfer(
+    from: &mut Account,
+    to: &mut Account,
+    amount: u64,
+) -> Result<()> {
     precondition! {
-        is_signer(initializer) &&
-        account_exists(escrow_state) &&
-        escrow_state.initializer == initializer.key() &&
-        escrow_state.release_timestamp <= current_time()
-    },
+        from.balance >= amount,  // Pre: from has funds
+        to.owner == program_id    // Pre: recipient is valid
+    }
     
     postcondition! {
-        balance(vault) == 0 &&
-        balance(initializer) == old(balance(initializer)) + old(balance(vault)) &&
-        is_closed(escrow_state)
-    },
+        from.balance == old(from.balance) - amount,  // Post: from loses amount
+        to.balance == old(to.balance) + amount       // Post: to gains amount
+    }
     
     invariant! {
-        total_escrowed_funds == balance(vault)
+        from.balance + to.balance == old(from.balance + to.balance)  // Total conserved
     }
 }
 ```
 
----
+## Instructions to Generate Your Spec
 
-## Running Verification
+1. Copy your instruction handler (entry point only)
+2. Identify state inputs and outputs
+3. Fill in pre/post conditions
+4. Define invariants (what must always be true)
+5. Run: `qed verify --spec your-spec.qed`
 
-To run verification using the QED CLI, execute the command below:
+## Common Invariants for Solana
 
-```bash
-qed verify --spec-path ./specs/escrow.qed.rs
-```
+- **Conservation:** Total lamports/tokens before = after
+- **Monotonicity:** User balance never decreases (if no withdrawal)
+- **Authorization:** Only signer can mutate their own state
+- **Rent:** PDAs remain rent-exempt
 
-For setup and details, refer to the [QED CLI Repository](https://github.com/qed-verify/qed).
+## Save Output
+
+Spec is user's responsibility to integrate. 
+Agent saves template to: `audit/formal-spec-template.qed`

@@ -1,44 +1,56 @@
-# Phase 6: Re-audit & Fix Validation
+# Re-Audit & Remediation Workflow
 
-This module validates that identified vulnerabilities have been resolved and produces a formal remediation statement.
+User has fixed issues. Validate and document.
 
-## Verification Flow
+## Interview
 
-1. **Remediation Interview**
-   - Ask the developer: "Which finding IDs (e.g., SEC-01, SEC-02) have been fixed?"
-   - Request the path to the updated source code or commit hash.
+**Agent:** "Which findings have you fixed? (e.g., F-01, F-03, F-05)"
 
-2. **Re-check Validation Logic**
-   - **Automated Checks:** If the finding originated from scans, re-run the commands from `automated.md` on the updated code.
-   - **Checklist Checks:** Re-evaluate the code against the specific question in `checklists.md` that failed.
-   - Verify that the fix does not introduce secondary bugs (e.g., replacing panic/unwrap with an incorrect error return).
+User: "I fixed F-01 (signer check), F-03 (PDA seed), and F-05 (arithmetic)"
 
-3. **Update Report / Output**
-   - The developer can choose to either append this verification to `audit/report-YYYY-MM-DD.md` or save it as a standalone statement.
+## Re-Check
 
----
+Agent re-runs relevant checklist items:
 
-## Remediation Statement Template
+```
+F-01 (Access Control, Q4.1): "Does every instruction check the signer?"
+→ User shows code: require_signer!(signer_info)
+→ ✓ FIXED
 
-Save the generated attestation to `audit/remediation-statement.md`:
+F-03 (PDA Safety, Q2.2): "Are PDA seeds unique per instance?"
+→ User shows new seed: [user_pubkey, nonce, "escrow"]
+→ ✓ FIXED
+
+F-05 (Arithmetic, Q5.1): "Does program check for overflow?"
+→ User shows: amount.checked_add(balance)?
+→ ✓ FIXED
+```
+
+## Remediation Statement
 
 ```markdown
-# Solana Security Audit: Remediation Statement
+## Remediation Summary
 
-**Date:** YYYY-MM-DD  
-**Original Report Date:** YYYY-MM-DD  
-**Target Codebase:** [GitHub commit or local path]  
-**Auditor:** Solana Auditor Skill  
+**Date:** YYYY-MM-DD
+**Findings Addressed:** F-01, F-03, F-05 (3 of 5)
+**Status:** REMEDIATED
 
-## Summary of Fixes
-Following the initial audit, the development team submitted fixes for validation. We have reviewed the updates and validated the status of each finding:
+### Changes Made
 
-| Finding ID | Title | Original Severity | Status | Validation Notes |
-| :--- | :--- | :--- | :--- | :--- |
-| SEC-01 | Unchecked Arithmetic in Token Rewards | Critical | **Resolved** | Verified addition of checked math constraints. |
-| SEC-02 | Missing Signer Validation on Program Closure | High | **Resolved** | Confirmed that `Signer<'info>` constraint is enforced. |
-| SEC-03 | Unchecked CPI Destination Program Owner | Medium | **Open** | No fixes submitted for this finding. |
+- F-01: Added signer validation to transfer instruction
+- F-03: Refactored PDA seed to include user pubkey + nonce
+- F-05: Replaced unchecked addition with checked_add()
 
-## Auditor Attestation
-Based on our re-audit of the provided codebase adjustments, we attest that the resolved items listed above have been successfully fixed and no longer present the vulnerabilities originally reported.
+### Remaining Items
+
+- F-02 (High): Clippy warning on unsafe block → Still under review
+- F-04 (Medium): Token-2022 decimal validation → Planned for next release
+
+### Audit Confidence
+
+With F-01, F-03, F-05 fixed, attack surface reduced from Critical to High.
+Recommend re-full-audit before mainnet.
 ```
+
+## Save Output
+Appends to: `audit/report-YYYY-MM-DD.md` (or saves to `audit/remediation-YYYY-MM-DD.md`)
