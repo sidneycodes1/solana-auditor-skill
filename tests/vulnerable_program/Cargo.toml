@@ -1,0 +1,11 @@
+[package]
+name = "vulnerable-program"
+version = "0.1.0"
+description = "Deliberately vulnerable Solana program for auditing benchmarks"
+edition = "2021"
+
+[lib]
+crate-type = ["cdylib", "lib"]
+
+[dependencies]
+anchor-lang = "0.29.0"

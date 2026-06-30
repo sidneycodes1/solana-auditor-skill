@@ -1,0 +1,19 @@
+{
+  "name": "solana-auditor-skill",
+  "version": "1.0.0",
+  "description": "AI-assisted security audit skill for Solana programs",
+  "author": "Solana Auditor Skill Authors",
+  "license": "MIT",
+  "keywords": [
+    "solana",
+    "security",
+    "audit",
+    "ai-kit",
+    "anchor",
+    "rust"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YOUR_GITHUB/solana-auditor-skill.git"
+  }
+}

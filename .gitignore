@@ -1,0 +1,16 @@
+# Rust
+/target/
+Cargo.lock
+**/*.rs.bk
+
+# Audit outputs (user-generated)
+audit/
+
+# OS
+.DS_Store
+*.swp
+*.swo
+
+# Node (if applicable)
+node_modules/
+.env
